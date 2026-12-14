@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une surprise pour toi ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#21151b;color:#f5ebdd;font-family:Georgia,serif;text-align:center;padding:24px 14px}
+main{max-width:620px;margin:auto}
+h1{color:#d8b66a;font-size:30px}
+.intro{line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:25px 0}
+.card{background:#65283a;border:1px solid #d8b66a;border-radius:12px;padding:24px 8px;cursor:pointer;color:white;font-size:17px}
+.card:disabled{opacity:.35;cursor:not-allowed}
+.card.done{background:#f2e6d7;color:#65283a;opacity:1}
+.panel{display:none;background:#f2e6d7;color:#39242a;padding:22px;border-radius:14px;line-height:1.6}
+button.action{background:#65283a;color:white;border:0;border-radius:8px;padding:12px 18px;margin:8px;cursor:pointer}
+input{padding:12px;width:90%;max-width:300px;border:1px solid #a77b46;border-radius:8px}
+.hint{color:#805b31}
+.gold{color:#d8b66a}
+footer{margin-top:30px;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+<p class="gold">♥ UNE ATTENTION PARTICULIÈRE ♥</p>
+<h1>Ceci est spécialement réservé à cet homme incroyable : le mien. ❤️</h1>
+<p class="intro">Sept cases, sept énigmes et sept surprises à découvrir…<br>Chaque jour réserve son petit cadeau. Pas de triche ! 😏</p>
+<div class="grid" id="grid"></div>
+<section class="panel" id="panel">
+<h2 id="number"></h2>
+<p id="riddle"></p>
+<button class="action" onclick="hint()">Besoin d'un indice ?</button>
+<p class="hint" id="hint"></p>
+<input id="answer" placeholder="Ta réponse...">
+<br>
+<button class="action" onclick="check()">Valider ma réponse</button>
+<p id="feedback"></p>
+<div id="gift" hidden>
+<h2 class="gold">♥ BRAVO, ÉNIGME RÉSOLUE ! ♥</h2>
+<h2 id="giftname"></h2>
+<p id="message"></p>
+<p>Avec tout mon amour. ❤️</p>
+</div>
+</section>
+<footer class="gold">
+<h2>Et au bout du compte…</h2>
+<p>Le plus beau des cadeaux, c'est de te retrouver enfin, de t'avoir près de moi et de profiter de chaque instant ensemble. ❤️</p>
+</footer>
+</main>
+<script>
+const start=new Date(2026,11,14);
+const gifts=[
+["Massage","Je peux être relaxant, tonique ou suédois. Je ne se mange pas, mais je peux faire énormément de bien. Qui suis-je ?","Je détends les muscles grâce aux mains.","massage","Tu t'installes confortablement et je prends soin de toi. Aujourd'hui, c'est à ton tour de te faire chouchouter."],
+["Soirée papouilles","Je passe par les doigts, parfois dans les cheveux, parfois dans le dos. Je ne chatouille pas forcément, mais je fais du bien. Qui suis-je ?","Je suis une petite attention pleine de douceur.","papouilles","Papouilles, caresses et douceur au programme. Je m'occupe de tout."],
+["Dîner en amoureux","Je peux commencer par une entrée, continuer avec un plat et finir par une douceur. Mon meilleur ingrédient, c'est la personne en face de toi. Que suis-je ?","On s'y retrouve autour d'une table, rien que tous les deux.","diner","Une jolie soirée, un bon repas, un peu de musique et du temps pour nous."],
+["Soirée très privée","Je ne se raconte pas forcément le lendemain. Je préfère les portes fermées aux regards indiscrets et je suis encore meilleure à deux. Que suis-je ?","C'est un moment réservé à deux, loin des regards.","intimite","Celui-là, je préfère garder le programme secret. Tu n'auras pas besoin de prévoir grand-chose… 😏"],
+["Concert de ton choix","Je fais vibrer une salle sans provoquer de séisme. On y chante parfois faux, mais toujours à fond. Que suis-je ?","Il y a une scène, des artistes et beaucoup de décibels.","concert","Tu choisis l'artiste, le groupe et la date. Je t'accompagne avec plaisir ! 🤘"],
+["Escapade nature à deux","Je peux commencer par un sentier, traverser une forêt et mener à un magnifique panorama. Que suis-je ?","Prends de bonnes chaussures : on part découvrir un joli coin de nature.","randonnee","Un joli paysage à découvrir, de l'air frais et le plaisir de partager un moment ensemble."],
+["Soin en institut","Je suis une parenthèse dans une journée chargée. On vient me chercher pour se détendre et profiter d'un moment de bien-être. Que suis-je ?","Des mains expertes prennent soin de toi dans un établissement spécialisé.","soin","Tu choisis ton soin en institut et je t'offre cette parenthèse rien que pour toi."]
+];
+let selected=0;
+let solved=JSON.parse(localStorage.getItem("solvedMickael")||"[]");
+let opened=false;
+function day(){let now=new Date();now.setHours(0,0,0,0);return Math.floor((now-start)/86400000);}
+function render(){
+let d=day();
+document.getElementById("grid").innerHTML=gifts.map((g,i)=>{
+let available=i<=d&&i<7;
+return `<button class="card ${solved.includes(i)?"done":""}" ${available?"":"disabled"} onclick="choose(${i})">${solved.includes(i)?"♥ "+g[0]:"J-"+(7-i)}<br>${available?"Ouvrir":"🔒 Verrouillé"}</button>`;
+}).join("");
+}
+function choose(i){
+selected=i;opened=true;
+document.getElementById("panel").style.display="block";
+document.getElementById("number").innerText="Énigme J-"+(7-i);
+document.getElementById("riddle").innerText=gifts[i][1];
+document.getElementById("hint").innerText="";
+document.getElementById("answer").value="";
+document.getElementById("feedback").innerText="";
+document.getElementById("gift").hidden=!solved.includes(i);
+showGift();
+}
+function showGift(){
+if(solved.includes(selected)){
+document.getElementById("gift").hidden=false;
+document.getElementById("giftname").innerText="BON POUR… "+gifts[selected][0];
+document.getElementById("message").innerText=gifts[selected][4];
+}
+}
+function hint(){document.getElementById("hint").innerText="💡 "+gifts[selected][2];}
+function check(){
+let a=document.getElementById("answer").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+let expected=gifts[selected][3];
+let accepted=expected==="diner"?["diner","repas","un diner","un repas"]:expected==="intimite"?["intimite","soiree intime"]:expected==="randonnee"?["randonnee","balade","escapade nature"]:expected==="soin"?["soin","institut","soin en institut"]:expected==="papouilles"?["papouille","papouilles"]:expected==="concert"?["concert"]:["massage"];
+if(accepted.includes(a)){
+if(!solved.includes(selected))solved.push(selected);
+localStorage.setItem("solvedMickael",JSON.stringify(solved));
+document.getElementById("feedback").innerText="Bravo, tu as trouvé ! ❤️";
+showGift();render();
+}else document.getElementById("feedback").innerText="Pas tout à fait… Réfléchis encore un peu. 😉";
+}
+render();
+</script>
+</body>
+</html>
